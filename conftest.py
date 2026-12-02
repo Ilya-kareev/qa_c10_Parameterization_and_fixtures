@@ -60,3 +60,4 @@ def courier():
     assert delete_response.status_code == 200, (
         f"Не удалось удалить курьера: {delete_response.status_code} {delete_response.text}"
     )
+    #готово

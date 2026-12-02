@@ -91,3 +91,5 @@ def test_courier_login(courier, case_id, payload_or_marker, expected_status, bod
             f"[{case_id}] Поле 'message' должно быть непустой строкой. "
             f"Получено: {response_json['message']!r}"
         )
+        #Готово
+        
