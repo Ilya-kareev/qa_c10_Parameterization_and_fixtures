@@ -10,40 +10,53 @@ load_dotenv()
 BASE_URL = os.getenv("BASE_URL")
 
 
+def generate_courier_data():
+    """Генерирует уникальные данные курьера."""
+    login = f"courier_{uuid.uuid4().hex[:10]}"
+    password = "pass1234"
+    first_name = "TestCourier"
+    return {
+        "login": login,
+        "password": password,
+        "firstName": first_name
+    }
+
+
 @pytest.fixture
 def courier():
-    # TODO: сгенерируйте уникальный логин курьера.
-    # Например, используйте uuid.
-    login = f"TODO_{uuid.uuid4().hex[:8]}"
+    """
+    Фикстура:
+    1. Генерирует уникального курьера.
+    2. Создаёт его через API.
+    3. Передаёт данные тесту.
+    4. После теста удаляет курьера (yield + teardown).
+    """
+    courier_data = generate_courier_data()
 
-    courier_data = {
-        "login": login,
-        "password": "1234",
-        "firstName": "Test",
-    }
-
-    # TODO: создайте курьера через POST /api/v1/courier.
-    # Сохраните ответ, чтобы убедиться, что создание прошло успешно.
-    response = requests.post(
-        f"{BASE_URL}/api/v1/courier",
-        json=courier_data,
+    # Создание курьера
+    response = requests.post(f"{BASE_URL}/api/v1/courier", json=courier_data)
+    assert response.status_code == 201, (
+        f"Не удалось создать курьера: {response.status_code} {response.text}"
     )
 
-    # TODO: получите id созданного курьера.
-    # Для этого используйте POST /api/v1/courier/login
-    # с login и password из courier_data.
-    #
-    # login_response = requests.post(...)
-    # courier_id = login_response.json()["id"]
+    # Получение ID курьера (нужен для удаления)
+    login_response = requests.post(
+        f"{BASE_URL}/api/v1/courier/login",
+        json={
+            "login": courier_data["login"],
+            "password": courier_data["password"]
+        }
+    )
+    assert login_response.status_code == 200, (
+        f"Не удалось авторизоваться: {login_response.status_code} {login_response.text}"
+    )
+    courier_id = login_response.json()["id"]
 
-    courier_id = None
+    # Передаём тесту и данные, и id
+    yield {**courier_data, "id": courier_id}
 
-    # TODO: передайте в тест данные, необходимые для авторизации.
-    yield {
-        "login": courier_data["login"],
-        "password": courier_data["password"],
-        "id": courier_id,
-    }
-
-    # TODO: после завершения теста удалите созданного курьера.
-    # DELETE /api/v1/courier/{id}
+    # Teardown: удаление курьера после теста
+    delete_response = requests.delete(f"{BASE_URL}/api/v1/courier/{courier_id}")
+    assert delete_response.status_code == 200, (
+        f"Не удалось удалить курьера: {delete_response.status_code} {delete_response.text}"
+    )
