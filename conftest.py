@@ -1,5 +1,4 @@
 import os
-import uuid
 
 import pytest
 import requests
@@ -10,53 +9,69 @@ load_dotenv()
 BASE_URL = os.getenv("BASE_URL")
 
 
-def generate_courier_data():
-    """Генерирует уникальные данные курьера."""
-    login = f"courier_{uuid.uuid4().hex[:10]}"
-    password = "pass1234"
-    first_name = "TestCourier"
-    return {
-        "login": login,
-        "password": password,
-    }
+class TestCourierLogin:
 
-
-@pytest.fixture
-def courier():
-    """
-    Фикстура:
-    1. Генерирует уникального курьера.
-    2. Создаёт его через API.
-    3. Передаёт данные тесту.
-    4. После теста удаляет курьера (yield + teardown).
-    """
-    courier_data = generate_courier_data()
-
-    # Создание курьера
-    response = requests.post(f"{BASE_URL}/api/v1/courier", json=courier_data)
-    assert response.status_code == 201, (
-        f"Не удалось создать курьера: {response.status_code} {response.text}"
+    @pytest.mark.parametrize(
+        "login_type, password_type, expected_status",
+        [
+            ("valid", "valid", 200),      # позитивный: существующий курьер
+            ("missing", "valid", 400),    # негативный: не передан login
+            ("valid", "missing", 400),    # негативный: не передан password
+            ("invalid", "valid", 404),    # негативный: несуществующий login
+        ],
     )
+    def test_courier_login(
+        self,
+        courier,
+        login_type,
+        password_type,
+        expected_status,
+    ):
+        # 1. Формируем login в зависимости от login_type
+        if login_type == "valid":
+            login = courier["login"]
+        elif login_type == "missing":
+            login = None
+        else:  # "invalid"
+            login = "nonexistent_courier_xyz"
 
-    # Получение ID курьера (нужен для удаления)
-    login_response = requests.post(
-        f"{BASE_URL}/api/v1/courier/login",
-        json={
-            "login": courier_data["login"],
-            "password": courier_data["password"]
-        }
-    )
-    assert login_response.status_code == 200, (
-        f"Не удалось авторизоваться: {login_response.status_code} {login_response.text}"
-    )
-    courier_id = login_response.json()["id"]
+        # 2. Формируем password в зависимости от password_type
+        if password_type == "valid":
+            password = courier["password"]
+        elif password_type == "missing":
+            password = None
+        else:  # "invalid"
+            password = "wrong_password"
 
-    # Передаём тесту и данные, и id
-    yield {**courier_data, "id": courier_id}
+        # 3. Собираем payload и убираем ключи для "missing"
+        payload = {"login": login, "password": password}
+        if login_type == "missing":
+            payload.pop("login")
+        if password_type == "missing":
+            payload.pop("password")
 
-    # Teardown: удаление курьера после теста
-    delete_response = requests.delete(f"{BASE_URL}/api/v1/courier/{courier_id}")
-    assert delete_response.status_code == 200, (
-        f"Не удалось удалить курьера: {delete_response.status_code} {delete_response.text}"
-    )
-    #готово
+        # 4. Логирование данных перед отправкой запроса
+        print(f"Courier data from fixture: {courier}")
+        print(f"Payload for login: {payload}")
+
+        # 5. Отправляем POST /api/v1/courier/login
+        response = requests.post(f"{BASE_URL}/api/v1/courier/login", json=payload)
+        print(f"Response body: {response.text}")
+
+        # 6. Проверяем статус
+        assert response.status_code == expected_status, (
+            f"Ожидался статус {expected_status}, получен {response.status_code}: "
+            f"{response.text}"
+        )
+
+        # 7. Проверяем тело ответа
+        if expected_status == 200:
+            body = response.json()
+            assert "id" in body, "В успешном ответе отсутствует поле 'id'"
+            assert body["id"] == courier["id"], (
+                "Вернулся id не того курьера, которого создала фикстура"
+            )
+        else:
+            resp_json = response.json()
+            assert "message" in resp_json, "В ответе отсутствует поле 'message'"
+            assert resp_json["message"], "Поле 'message' должно быть непустой строкой"
