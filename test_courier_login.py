@@ -17,7 +17,7 @@ class TestCourierLogin:
             ("valid", "valid", 200),      # позитивный: существующий курьер
             ("missing", "valid", 400),    # негативный: не передан login
             ("valid", "missing", 400),    # негативный: не передан password
-            ("invalid", "valid", 404),    # негативный: несуществующий login
+            ("invalid", "invalid123", 404),    # негативный: несуществующий login
         ],
     )
     def test_courier_login(

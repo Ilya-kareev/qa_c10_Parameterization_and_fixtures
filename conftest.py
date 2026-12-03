@@ -18,7 +18,6 @@ def generate_courier_data():
     return {
         "login": login,
         "password": password,
-        "firstName": first_name
     }
 
 
