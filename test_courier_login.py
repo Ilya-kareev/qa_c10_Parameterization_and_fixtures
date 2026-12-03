@@ -55,7 +55,7 @@ class TestCourierLogin:
 
         # 5. Проверяем статус
         assert response.status_code == expected_status
-
+        print(f"Case: {login_type}/{password_type}, Status: {response.status_code}, Body: {response.text}")
         # 6. Проверяем тело ответа
         if expected_status == 200:
             body = response.json()
