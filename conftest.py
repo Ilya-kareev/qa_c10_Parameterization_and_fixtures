@@ -42,3 +42,4 @@ def courier():
     # Игнорируем ошибку, если курьер уже удалён (для стабильности тестов)
     if delete_response.status_code not in (200, 404):
         print(f"Ошибка при удалении курьера: {delete_response.status_code}, {delete_response.text}") 
+        #Конец

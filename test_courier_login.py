@@ -60,3 +60,4 @@ def test_assertions_detect_wrong_response(courier, payload_case, expected_status
             f"Текст ошибки не соответствует ожидаемому. "
             f"Ожидалось: '{expected_message}', получено: '{resp_json['message']}'"
         )
+        #Конец
