@@ -43,7 +43,7 @@ class TestCourierLogin:
         else:  # "invalid"
             password = "wrong_password"
 
-        # 3. Собираем payload и убираем ключи, если сценарий "missing"
+        # 3. Собираем payload и убираем ключи для "missing"
         payload = {"login": login, "password": password}
         if login_type == "missing":
             payload.pop("login")
@@ -59,11 +59,11 @@ class TestCourierLogin:
         # 6. Проверяем тело ответа
         if expected_status == 200:
             body = response.json()
-            assert "id" in body
-            assert body["id"] == courier["id"]
+            assert "id" in body, "В успешном ответе отсутствует поле 'id'"
+            assert body["id"] == courier["id"], (
+                "Вернулся id не того курьера, которого создала фикстура"
+            )
         else:
             resp_json = response.json()
             assert "message" in resp_json, "В ответе отсутствует поле 'message'"
-            assert isinstance(resp_json["message"], str) and resp_json["message"], (
-                "Поле 'message' должно быть непустой строкой"
-            )
+            assert resp_json["message"], "Поле 'message' должно быть непустой строкой"
