@@ -47,9 +47,10 @@ def test_assertions_detect_wrong_response(courier, payload_case, expected_status
         f"Ожидался статус {expected_status}, получен {response.status_code}: {response.text}"
     )
 
+    resp_json = response.json()
+
     # Проверка message только для негативных сценариев
     if expected_status != 200:
-        resp_json = response.json()
         assert "message" in resp_json, "В ответе отсутствует поле 'message'"
 
         expected_message = EXPECTED_MESSAGES.get(payload_case)
@@ -60,4 +61,15 @@ def test_assertions_detect_wrong_response(courier, payload_case, expected_status
             f"Текст ошибки не соответствует ожидаемому. "
             f"Ожидалось: '{expected_message}', получено: '{resp_json['message']}'"
         )
-        #Конец
+    else:
+        # Проверка наличия id в теле ответа при успешном логине
+        assert "id" in resp_json, (
+            f"В успешном ответе отсутствует поле 'id'. Тело ответа: {resp_json}"
+        )
+        assert isinstance(resp_json["id"], int), (
+            f"Поле 'id' должно быть целым числом, получено: {type(resp_json['id']).__name__} "
+            f"(значение: {resp_json['id']!r})"
+        )
+        assert resp_json["id"] > 0, (
+            f"Поле 'id' должно быть положительным числом, получено: {resp_json['id']}"
+        )
