@@ -73,3 +73,4 @@ def test_assertions_detect_wrong_response(courier, payload_case, expected_status
         assert resp_json["id"] > 0, (
             f"Поле 'id' должно быть положительным числом, получено: {resp_json['id']}"
         )
+        #Конец

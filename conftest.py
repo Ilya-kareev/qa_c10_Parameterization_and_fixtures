@@ -74,3 +74,4 @@ def courier():
     if delete_response.status_code not in (200, 404):
         # 404 допустим, если курьер был удалён кем-то другим или тест упал посередине
         print(f"⚠️ Предупреждение: курьер не удалён корректно. Статус: {delete_response.status_code}, ответ: {delete_response.text}")
+        #Конец
