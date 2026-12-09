@@ -7,10 +7,6 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_URL = os.getenv("BASE_URL")
-if not BASE_URL:
-    print("⚠️ BASE_URL не найден в .env — используется заглушка")
-    BASE_URL = "http://localhost:8080"  # замените на актуальный URL API
-print(f"✅ BASE_URL установлен: {BASE_URL}")
 
 def generate_courier_data():
     login = f"courier_{uuid.uuid4().hex[:10]}"
