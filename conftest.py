@@ -6,15 +6,8 @@ from dotenv import load_dotenv
 
 # 1. Загружаем переменные окружения
 load_dotenv()
-
-# 2. Получаем BASE_URL и сразу проверяем его наличие
 BASE_URL = os.getenv("BASE_URL")
-if not BASE_URL:
-    raise RuntimeError(
-        "❌ Переменная окружения BASE_URL не найдена! "
-        "Проверьте, что файл .env существует в корне проекта и содержит строку BASE_URL=..."
-    )
-print(f"✅ BASE_URL установлен: {BASE_URL}")
+
 
 
 def generate_courier_data():
