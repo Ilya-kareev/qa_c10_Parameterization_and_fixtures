@@ -28,9 +28,9 @@ def test_assertions_detect_wrong_response(courier, payload_case, expected_status
     if payload_case == "valid":
         payload = {"login": courier["login"], "password": courier["password"]}
     elif payload_case == "missing-login":
-        payload = {"password": courier["password"]}
+        payload = {"login": None, "password": courier["password"]}
     elif payload_case == "missing-password":
-        payload = {"login": courier["login"]}
+        payload = {"login": courier["login"], "password": None}
     elif payload_case == "invalid-login":
         payload = {
             "login": f"{courier['login']}_invalid",
